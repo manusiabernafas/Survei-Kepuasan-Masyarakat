@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    body { min-height: 100vh; overflow-x: hidden; }
+    .blob { position: fixed; border-radius: 50%; z-index: 0; pointer-events: none; }
+    .b1 { width: 420px; height: 420px; background: var(--sage-l); top: -140px; right: -120px; }
+    .b2 { width: 300px; height: 300px; background: var(--blush-l); bottom: -110px; left: -90px; }
+    .b3 { width: 140px; height: 140px; background: var(--lav-l); top: 40%; left: 8%; }
+    main { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; padding: 28px 18px 40px; min-height: 100vh; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+    .brand i { width: 36px; height: 36px; border-radius: 12px; background: var(--sage-l); color: var(--sage-d); display: grid; place-items: center; }
+    .scr { display: none; flex: 1; flex-direction: column; justify-content: center; padding: 24px 0; }
+    .scr.on { display: flex; }
+    .hero { padding: 34px 28px; text-align: center; }
+    .hero h1 { font-size: clamp(30px, 7vw, 40px); margin: 16px 0 10px; }
+    .hero p { margin: 0 auto; max-width: 400px; font-size: 17px; line-height: 1.6; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 22px 0 26px; }
+    .ikm { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 16px 20px; border-radius: 22px; background: var(--sage-l); text-align: left; }
+    .ikm b { font-family: Quicksand; font-size: 32px; color: var(--sage-d); }
+    .step { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
+    .q { padding: 28px 24px; }
+    .q h2 { font-size: clamp(22px, 5vw, 27px); margin: 10px 0 22px; }
+    .grp { margin-top: 18px; }
+    .grp > span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 10px 16px; font-weight: 500; font-size: 15px; transition: all .15s; }
+    .opt:hover { border-color: var(--sage); }
+    .opt.on { background: var(--sage-l); border-color: var(--sage); color: #3f6e57; font-weight: 600; }
+    .dots { display: flex; gap: 6px; margin-bottom: 4px; }
+    .dots i { height: 6px; flex: 1; border-radius: 99px; background: var(--line); transition: background .2s; }
+    .dots i.done { background: var(--sage); }
+    .dots i.cur { background: var(--sage-d); }
+    .scale { display: grid; gap: 10px; }
+    .sc { display: flex; align-items: center; gap: 14px; text-align: left; border: 2px solid transparent; border-radius: 22px; padding: 14px 18px; font-size: 17px; font-weight: 600; transition: transform .12s, border-color .15s; }
+    .sc .ico { width: 34px; height: 34px; stroke-width: 1.5; }
+    .sc:hover { transform: translateX(3px); }
+    .sc.on { border-color: currentColor; }
+    .sc small { margin-left: auto; font-family: Quicksand; font-weight: 700; opacity: .6; }
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+    .linkbtn { background: none; border: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; padding: 8px 4px; }
+    .thanks { text-align: center; padding: 40px 26px; }
+    .thanks .big { width: 92px; height: 92px; border-radius: 50%; background: var(--sage-l); color: var(--sage-d); display: grid; place-items: center; margin: 0 auto 18px; }
+    .thanks .big .ico { width: 44px; height: 44px; }
+    .ring { width: 54px; height: 54px; }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    footer { text-align: center; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <main>
+    <div class="brand"><i></i><span id="instansi">Memuat...</span></div>
+
+    <section class="scr on" id="awal">
+      <div class="card hero fade">
+        <span class="pill" style="background:var(--lav-l);color:#5b5296">Survei Kepuasan Masyarakat</span>
+        <h1>Bagaimana pelayanan kami hari ini?</h1>
+        <p class="muted">Pendapatmu membantu kami melayani lebih baik. Hanya 9 pertanyaan singkat.</p>
+        <div class="chips">
+          <span class="pill" style="background:var(--butter-l);color:#7a6224" id="c1"></span>
+          <span class="pill" style="background:var(--sky-l);color:#3c6a8a" id="c2"></span>
+        </div>
+        <button class="btn sage" id="btnMulai" style="width:100%;max-width:320px">Mulai survei</button>
+        <div id="ikmPublik"></div>
+      </div>
+    </section>
+
+    <section class="scr" id="profil">
+      <div class="card q fade">
+        <div class="step">Tentang kamu</div>
+        <h2>Sebelum mulai, ceritakan sedikit tentang dirimu.</h2>
+        <div class="grp"><span>Layanan yang kamu terima hari ini</span><div class="opts" data-f="layanan"></div></div>
+        <div class="grp"><span>Usia</span><input class="input" id="inUsia" type="number" min="10" max="100" inputmode="numeric" placeholder="Contoh: 35" style="max-width:180px"></div>
+        <div class="grp"><span>Jenis kelamin</span><div class="opts" data-f="jk"></div></div>
+        <div class="grp"><span>Pendidikan terakhir</span><div class="opts" data-f="pendidikan"></div></div>
+        <div class="grp"><span>Pekerjaan</span><div class="opts" data-f="pekerjaan"></div></div>
+        <div class="nav"><button class="linkbtn" onclick="ke('awal')"></button><button class="btn" id="btnLanjut">Lanjut</button></div>
+      </div>
+    </section>
+
+    <section class="scr" id="tanya">
+      <div class="card q fade" id="qCard"></div>
+    </section>
+
+    <section class="scr" id="saran">
+      <div class="card q fade">
+        <div class="dots" id="dotsAkhir"></div>
+        <div class="step" style="margin-top:12px">Terakhir, opsional</div>
+        <h2>Ada saran atau masukan untuk kami?</h2>
+        <textarea class="input" id="inSaran" maxlength="500" placeholder="Tulis saranmu di sini..."></textarea>
+        <input class="hp" id="inSitus" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="nav"><button class="linkbtn" id="btnKembaliSaran"></button><button class="btn sage" id="btnKirim">Kirim survei</button></div>
+        <p class="muted" style="font-size:13px;margin:16px 0 0;display:flex;gap:6px;align-items:center" id="anonim"></p>
+      </div>
+    </section>
+
+    <section class="scr" id="terima">
+      <div class="card thanks fade">
+        <div class="big"></div>
+        <h1 style="font-size:34px">Terima kasih!</h1>
+        <p class="muted" style="font-size:17px;line-height:1.6;max-width:380px;margin:12px auto 24px">Jawabanmu sudah kami terima dan akan menjadi bahan perbaikan pelayanan.</p>
+        <button class="btn soft" onclick="ulang()">Isi survei baru</button>
+        <p class="muted" style="font-size:13px;margin-top:16px" id="hitungMundur"></p>
+      </div>
+    </section>
+
+    <footer class="muted">Survei bersifat anonim · 9 unsur pelayanan publik</footer>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    var F = null, S = null, idx = 0, tokenSurvei = null, mundur = null;
+    $('.brand i').innerHTML = IK.heart;
+    $('#c1').innerHTML = IK.clock + ' Sekitar 2 menit';
+    $('#c2').innerHTML = IK.lock + ' Tanpa nama';
+    $('#anonim').innerHTML = IK.lock + ' Kami tidak meminta nama atau nomor HP.';
+    $('.thanks .big').innerHTML = IK.check;
+    $('#profil .linkbtn').innerHTML = IK.arrowL + ' Kembali';
+    $('#btnKembaliSaran').innerHTML = IK.arrowL + ' Kembali';
+
+    rpc('getForm').then(function (f) {
+      F = f; $('#instansi').textContent = f.instansi;
+      if (f.ringkas && f.ringkas.n) {
+        var p = Math.max(0, Math.min(100, (f.ringkas.ikm - 25) / 75 * 100)), c = 2 * Math.PI * 22;
+        $('#ikmPublik').innerHTML = '<div class="ikm"><svg class="ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#fff" stroke-width="6"/><circle cx="27" cy="27" r="22" fill="none" stroke="var(--sage-d)" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (c * p / 100) + ' ' + c + '" transform="rotate(-90 27 27)"/></svg>' +
+          '<div><div class="muted" style="font-size:13px;font-weight:600">Indeks kepuasan bulan ini</div><b>' + angka(f.ringkas.ikm, 2) + '</b> <span style="font-weight:700;color:var(--sage-d)">' + esc(f.ringkas.label) + '</span><div class="muted" style="font-size:13px">dari ' + f.ringkas.n + ' responden</div></div></div>';
+      }
+      ['layanan', 'jk', 'pendidikan', 'pekerjaan'].forEach(function (k) {
+        var box = $('[data-f=' + k + ']');
+        box.innerHTML = f[k].map(function (v) { return '<button class="opt" type="button">' + esc(v) + '</button>'; }).join('');
+        $$('.opt', box).forEach(function (b) { b.onclick = function () { $$('.opt', box).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+      });
+    }).catch(function (e) { toast(e.message, true); });
+
+    function ke(id) { $$('.scr').forEach(function (s) { s.classList.toggle('on', s.id === id); }); window.scrollTo(0, 0); }
+    function pilihan(k) { var b = $('[data-f=' + k + '] .opt.on'); return b ? b.textContent : ''; }
+
+    $('#btnMulai').onclick = function () {
+      var b = this; if (!F) return; b.disabled = true;
+      rpc('mulai').then(function (t) { tokenSurvei = t; S = { nilai: [] }; idx = 0; ke('profil'); }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; });
+    };
+    $('#btnLanjut').onclick = function () {
+      S.layanan = pilihan('layanan'); S.jk = pilihan('jk'); S.pendidikan = pilihan('pendidikan'); S.pekerjaan = pilihan('pekerjaan'); S.usia = $('#inUsia').value;
+      if (!S.layanan) return toast('Pilih layanan yang kamu terima.', true);
+      if (!(+S.usia >= 10 && +S.usia <= 100)) return toast('Isi usia dengan benar.', true);
+      if (!S.jk || !S.pendidikan || !S.pekerjaan) return toast('Lengkapi jenis kelamin, pendidikan, dan pekerjaan.', true);
+      idx = 0; tampilSoal(); ke('tanya');
+    };
+
+    function dots(cur) { return F.unsur.map(function (u, i) { return '<i class="' + (i < cur ? 'done' : i === cur ? 'cur' : '') + '"></i>'; }).join(''); }
+    function tampilSoal() {
+      var u = F.unsur[idx], pilih = S.nilai[idx];
+      $('#qCard').innerHTML = '<div class="dots">' + dots(idx) + '</div><div class="step" style="margin-top:12px">Pertanyaan ' + (idx + 1) + ' dari ' + F.unsur.length + ' · ' + esc(u.nama) + '</div><h2>' + esc(u.tanya) + '</h2>' +
+        '<div class="scale">' + u.opsi.map(function (o, i) {
+          var t = TONE[i];
+          return '<button class="sc' + (pilih === i + 1 ? ' on' : '') + '" data-v="' + (i + 1) + '" style="background:' + t[0] + ';color:' + t[2] + '">' + WAJAH[i] + '<span>' + esc(o) + '</span><small>' + (i + 1) + '</small></button>';
+        }).join('') + '</div><div class="nav"><button class="linkbtn" id="qBack">' + IK.arrowL + ' Kembali</button>' + (pilih ? '<button class="linkbtn" id="qNext" style="color:var(--sage-d)">Lanjut ' + IK.arrowR + '</button>' : '<span></span>') + '</div>';
+      $$('.sc').forEach(function (b) {
+        b.onclick = function () {
+          S.nilai[idx] = +b.dataset.v; $$('.sc').forEach(function (x) { x.classList.toggle('on', x === b); });
+          setTimeout(maju, 260);
+        };
+      });
+      $('#qBack').onclick = function () { if (idx === 0) ke('profil'); else { idx--; tampilSoal(); } };
+      if ($('#qNext')) $('#qNext').onclick = maju;
+      var card = $('#qCard'); card.classList.remove('fade'); void card.offsetWidth; card.classList.add('fade');
+    }
+    function maju() {
+      if (idx < F.unsur.length - 1) { idx++; tampilSoal(); return; }
+      $('#dotsAkhir').innerHTML = dots(F.unsur.length); ke('saran');
+    }
+    $('#btnKembaliSaran').onclick = function () { idx = F.unsur.length - 1; tampilSoal(); ke('tanya'); };
+
+    $('#btnKirim').onclick = function () {
+      var b = this; b.disabled = true; b.textContent = 'Mengirim...';
+      var data = { layanan: S.layanan, usia: S.usia, jk: S.jk, pendidikan: S.pendidikan, pekerjaan: S.pekerjaan, nilai: S.nilai, saran: $('#inSaran').value, situs: $('#inSitus').value };
+      rpc('kirim', tokenSurvei, data).then(function () {
+        ke('terima'); var n = F.resetDetik;
+        clearInterval(mundur);
+        mundur = setInterval(function () { n--; $('#hitungMundur').textContent = 'Kembali ke awal dalam ' + n + ' detik'; if (n <= 0) ulang(); }, 1000);
+      }).catch(function (e) { toast(e.message, true); }).then(function () { b.disabled = false; b.textContent = 'Kirim survei'; });
+    };
+    function ulang() {
+      clearInterval(mundur); $('#hitungMundur').textContent = ''; S = null; tokenSurvei = null;
+      $$('.opt.on').forEach(function (x) { x.classList.remove('on'); }); $('#inUsia').value = ''; $('#inSaran').value = '';
+      ke('awal');
+    }
+  </script>
+</body>
+</html>
